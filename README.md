@@ -1,6 +1,6 @@
 # Quantum Feature Surrogates: Impact of Sampling Strategies in Industrial Machine Learning
 
-Repositorio oficial del proyecto **"El efecto de las estrategias de muestreo en los Quantum Feature Surrogates aplicados al Machine Learning industrial"** (IEEE Computer Society PUCP Student Branch Chapter - Quantum Technical Community).
+Repositorio oficial del proyecto **"El efecto de las estrategias de muestreo en los Quantum Feature Surrogates aplicados al Machine Learning industrial"** (IEEE Computer Society PUCP - Quantum Technical Community).
 
 ## Descripción del Proyecto
 Este proyecto implementa y evalúa un pipeline híbrido cuántico-clásico basado en **Quantum Feature Surrogates (QFS)**. Se utiliza un circuito cuántico parametrizado de 5 qubits para extraer características (*feature map*) de forma *off-line*, y posteriormente se entrena un modelo sustituto clásico (*Ridge Classifier*) comparando tres estrategias de muestreo:
