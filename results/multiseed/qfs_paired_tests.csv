@@ -1,0 +1,106 @@
+test,comparison,m,metric,statistic,p_value,pairs,unit,p_holm
+Friedman,four QFS strategies,50,precision,12.719999999999999,0.005282962334826707,10,seed mean across 5 folds,0.005282962334826707
+Wilcoxon paired,Stratified vs Random,50,precision,12.0,0.130859375,10,seed mean across 5 folds,0.130859375
+Wilcoxon paired,Representative vs Random,50,precision,6.0,0.02734375,10,seed mean across 5 folds,0.0546875
+Wilcoxon paired,Active vs Random,50,precision,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Friedman,four QFS strategies,50,recall,20.28,0.000148506523039947,10,seed mean across 5 folds,0.000148506523039947
+Wilcoxon paired,Stratified vs Random,50,recall,24.0,0.76953125,10,seed mean across 5 folds,0.76953125
+Wilcoxon paired,Representative vs Random,50,recall,3.0,0.009765625,10,seed mean across 5 folds,0.029296875
+Wilcoxon paired,Active vs Random,50,recall,10.0,0.083984375,10,seed mean across 5 folds,0.16796875
+Friedman,four QFS strategies,50,f1,12.47999999999999,0.0059073709600431,10,seed mean across 5 folds,0.0059073709600431
+Wilcoxon paired,Stratified vs Random,50,f1,11.0,0.10546875,10,seed mean across 5 folds,0.2109375
+Wilcoxon paired,Representative vs Random,50,f1,1.0,0.00390625,10,seed mean across 5 folds,0.015625
+Wilcoxon paired,Active vs Random,50,f1,6.0,0.02734375,10,seed mean across 5 folds,0.08203125
+Friedman,four QFS strategies,50,pr_auc,18.359999999999985,0.00037069959318386455,10,seed mean across 5 folds,0.00037069959318386455
+Wilcoxon paired,Stratified vs Random,50,pr_auc,18.0,0.375,10,seed mean across 5 folds,0.46484375
+Wilcoxon paired,Representative vs Random,50,pr_auc,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Wilcoxon paired,Active vs Random,50,pr_auc,15.0,0.232421875,10,seed mean across 5 folds,0.46484375
+Friedman,four QFS strategies,50,roc_auc,20.28,0.000148506523039947,10,seed mean across 5 folds,0.000148506523039947
+Wilcoxon paired,Stratified vs Random,50,roc_auc,21.0,0.556640625,10,seed mean across 5 folds,0.984375
+Wilcoxon paired,Representative vs Random,50,roc_auc,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Wilcoxon paired,Active vs Random,50,roc_auc,20.0,0.4921875,10,seed mean across 5 folds,0.984375
+Wilcoxon paired,QFS-Aug Stratified vs Classical-Raw Stratified,50,f1,19.0,0.431640625,10,seed mean across 5 folds,0.431640625
+Friedman,four QFS strategies,100,precision,20.28,0.000148506523039947,10,seed mean across 5 folds,0.000148506523039947
+Wilcoxon paired,Stratified vs Random,100,precision,13.0,0.16015625,10,seed mean across 5 folds,0.16015625
+Wilcoxon paired,Representative vs Random,100,precision,4.0,0.013671875,10,seed mean across 5 folds,0.02734375
+Wilcoxon paired,Active vs Random,100,precision,1.0,0.00390625,10,seed mean across 5 folds,0.01171875
+Friedman,four QFS strategies,100,recall,16.680000000000007,0.0008223211616270041,10,seed mean across 5 folds,0.0008223211616270041
+Wilcoxon paired,Stratified vs Random,100,recall,14.0,0.193359375,10,seed mean across 5 folds,0.38671875
+Wilcoxon paired,Representative vs Random,100,recall,22.0,0.625,10,seed mean across 5 folds,0.625
+Wilcoxon paired,Active vs Random,100,recall,6.0,0.02734375,10,seed mean across 5 folds,0.08203125
+Friedman,four QFS strategies,100,f1,12.359999999999985,0.006246400552273741,10,seed mean across 5 folds,0.006246400552273741
+Wilcoxon paired,Stratified vs Random,100,f1,22.0,0.625,10,seed mean across 5 folds,0.86328125
+Wilcoxon paired,Representative vs Random,100,f1,4.0,0.013671875,10,seed mean across 5 folds,0.0546875
+Wilcoxon paired,Active vs Random,100,f1,6.0,0.02734375,10,seed mean across 5 folds,0.08203125
+Friedman,four QFS strategies,100,pr_auc,18.359999999999985,0.00037069959318386455,10,seed mean across 5 folds,0.00037069959318386455
+Wilcoxon paired,Stratified vs Random,100,pr_auc,21.0,0.556640625,10,seed mean across 5 folds,1.0
+Wilcoxon paired,Representative vs Random,100,pr_auc,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Wilcoxon paired,Active vs Random,100,pr_auc,21.0,0.556640625,10,seed mean across 5 folds,1.0
+Friedman,four QFS strategies,100,roc_auc,18.359999999999985,0.00037069959318386455,10,seed mean across 5 folds,0.00037069959318386455
+Wilcoxon paired,Stratified vs Random,100,roc_auc,17.0,0.322265625,10,seed mean across 5 folds,0.322265625
+Wilcoxon paired,Representative vs Random,100,roc_auc,1.0,0.00390625,10,seed mean across 5 folds,0.01171875
+Wilcoxon paired,Active vs Random,100,roc_auc,8.0,0.048828125,10,seed mean across 5 folds,0.09765625
+Wilcoxon paired,QFS-Aug Stratified vs Classical-Raw Stratified,100,f1,19.0,0.431640625,10,seed mean across 5 folds,0.86328125
+Friedman,four QFS strategies,200,precision,24.23999999999998,2.2257545964009998e-05,10,seed mean across 5 folds,2.2257545964009998e-05
+Wilcoxon paired,Stratified vs Random,200,precision,20.0,0.4921875,10,seed mean across 5 folds,0.4921875
+Wilcoxon paired,Representative vs Random,200,precision,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Wilcoxon paired,Active vs Random,200,precision,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Friedman,four QFS strategies,200,recall,24.599999999999994,1.8718494055902966e-05,10,seed mean across 5 folds,1.8718494055902966e-05
+Wilcoxon paired,Stratified vs Random,200,recall,22.0,0.625,10,seed mean across 5 folds,0.625
+Wilcoxon paired,Representative vs Random,200,recall,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Wilcoxon paired,Active vs Random,200,recall,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Friedman,four QFS strategies,200,f1,17.879999999999995,0.00046563890248437135,10,seed mean across 5 folds,0.00046563890248437135
+Wilcoxon paired,Stratified vs Random,200,f1,23.0,0.6953125,10,seed mean across 5 folds,1.0
+Wilcoxon paired,Representative vs Random,200,f1,0.0,0.001953125,10,seed mean across 5 folds,0.0078125
+Wilcoxon paired,Active vs Random,200,f1,1.0,0.00390625,10,seed mean across 5 folds,0.01171875
+Friedman,four QFS strategies,200,pr_auc,18.840000000000003,0.0002950344433046936,10,seed mean across 5 folds,0.0002950344433046936
+Wilcoxon paired,Stratified vs Random,200,pr_auc,20.0,0.4921875,10,seed mean across 5 folds,0.984375
+Wilcoxon paired,Representative vs Random,200,pr_auc,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Wilcoxon paired,Active vs Random,200,pr_auc,22.0,0.625,10,seed mean across 5 folds,0.984375
+Friedman,four QFS strategies,200,roc_auc,26.039999999999992,9.355244364196578e-06,10,seed mean across 5 folds,9.355244364196578e-06
+Wilcoxon paired,Stratified vs Random,200,roc_auc,24.0,0.76953125,10,seed mean across 5 folds,0.76953125
+Wilcoxon paired,Representative vs Random,200,roc_auc,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Wilcoxon paired,Active vs Random,200,roc_auc,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Wilcoxon paired,QFS-Aug Stratified vs Classical-Raw Stratified,200,f1,22.0,0.625,10,seed mean across 5 folds,1.0
+Friedman,four QFS strategies,300,precision,24.599999999999994,1.8718494055902966e-05,10,seed mean across 5 folds,1.8718494055902966e-05
+Wilcoxon paired,Stratified vs Random,300,precision,14.0,0.193359375,10,seed mean across 5 folds,0.193359375
+Wilcoxon paired,Representative vs Random,300,precision,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Wilcoxon paired,Active vs Random,300,precision,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Friedman,four QFS strategies,300,recall,20.639999999999986,0.0001250447794753776,10,seed mean across 5 folds,0.0001250447794753776
+Wilcoxon paired,Stratified vs Random,300,recall,22.0,0.625,10,seed mean across 5 folds,0.625
+Wilcoxon paired,Representative vs Random,300,recall,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Wilcoxon paired,Active vs Random,300,recall,1.0,0.00390625,10,seed mean across 5 folds,0.0078125
+Friedman,four QFS strategies,300,f1,12.359999999999985,0.006246400552273741,10,seed mean across 5 folds,0.006246400552273741
+Wilcoxon paired,Stratified vs Random,300,f1,14.0,0.193359375,10,seed mean across 5 folds,0.580078125
+Wilcoxon paired,Representative vs Random,300,f1,7.0,0.037109375,10,seed mean across 5 folds,0.1484375
+Wilcoxon paired,Active vs Random,300,f1,15.0,0.232421875,10,seed mean across 5 folds,0.580078125
+Friedman,four QFS strategies,300,pr_auc,22.680000000000007,4.708474738295179e-05,10,seed mean across 5 folds,4.708474738295179e-05
+Wilcoxon paired,Stratified vs Random,300,pr_auc,15.0,0.232421875,10,seed mean across 5 folds,0.232421875
+Wilcoxon paired,Representative vs Random,300,pr_auc,1.0,0.00390625,10,seed mean across 5 folds,0.01171875
+Wilcoxon paired,Active vs Random,300,pr_auc,2.0,0.005859375,10,seed mean across 5 folds,0.01171875
+Friedman,four QFS strategies,300,roc_auc,19.079999999999984,0.0002631806524388209,10,seed mean across 5 folds,0.0002631806524388209
+Wilcoxon paired,Stratified vs Random,300,roc_auc,9.0,0.064453125,10,seed mean across 5 folds,0.12890625
+Wilcoxon paired,Representative vs Random,300,roc_auc,27.0,1.0,10,seed mean across 5 folds,1.0
+Wilcoxon paired,Active vs Random,300,roc_auc,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Wilcoxon paired,QFS-Aug Stratified vs Classical-Raw Stratified,300,f1,19.0,0.431640625,10,seed mean across 5 folds,0.580078125
+Friedman,four QFS strategies,500,precision,27.47999999999999,4.669409820165777e-06,10,seed mean across 5 folds,4.669409820165777e-06
+Wilcoxon paired,Stratified vs Random,500,precision,18.0,0.375,10,seed mean across 5 folds,0.375
+Wilcoxon paired,Representative vs Random,500,precision,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Wilcoxon paired,Active vs Random,500,precision,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Friedman,four QFS strategies,500,recall,24.23999999999998,2.2257545964009998e-05,10,seed mean across 5 folds,2.2257545964009998e-05
+Wilcoxon paired,Stratified vs Random,500,recall,20.0,0.4765625,10,seed mean across 5 folds,0.4765625
+Wilcoxon paired,Representative vs Random,500,recall,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Wilcoxon paired,Active vs Random,500,recall,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Friedman,four QFS strategies,500,f1,17.159999999999997,0.0006551600624135176,10,seed mean across 5 folds,0.0006551600624135176
+Wilcoxon paired,Stratified vs Random,500,f1,21.0,0.556640625,10,seed mean across 5 folds,0.556640625
+Wilcoxon paired,Representative vs Random,500,f1,5.0,0.01953125,10,seed mean across 5 folds,0.05859375
+Wilcoxon paired,Active vs Random,500,f1,0.0,0.001953125,10,seed mean across 5 folds,0.0078125
+Friedman,four QFS strategies,500,pr_auc,20.039999999999992,0.00016653305788026667,10,seed mean across 5 folds,0.00016653305788026667
+Wilcoxon paired,Stratified vs Random,500,pr_auc,25.0,0.845703125,10,seed mean across 5 folds,0.845703125
+Wilcoxon paired,Representative vs Random,500,pr_auc,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Wilcoxon paired,Active vs Random,500,pr_auc,10.0,0.083984375,10,seed mean across 5 folds,0.16796875
+Friedman,four QFS strategies,500,roc_auc,19.560000000000002,0.00020937828737529863,10,seed mean across 5 folds,0.00020937828737529863
+Wilcoxon paired,Stratified vs Random,500,roc_auc,23.0,0.6953125,10,seed mean across 5 folds,0.6953125
+Wilcoxon paired,Representative vs Random,500,roc_auc,10.0,0.083984375,10,seed mean across 5 folds,0.16796875
+Wilcoxon paired,Active vs Random,500,roc_auc,0.0,0.001953125,10,seed mean across 5 folds,0.005859375
+Wilcoxon paired,QFS-Aug Stratified vs Classical-Raw Stratified,500,f1,9.0,0.064453125,10,seed mean across 5 folds,0.12890625
