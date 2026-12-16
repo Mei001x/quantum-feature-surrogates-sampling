@@ -1,0 +1,293 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xurl}
+\usepackage{placeins}
+\usepackage{hyperref}
+\usepackage{orcidlink}
+
+\hypersetup{
+    colorlinks=false,
+    hidelinks
+}
+
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
+
+\begin{document}
+
+\title{El efecto de las estrategias de muestreo en los Quantum Feature Surrogates aplicados al Machine Learning industrial}
+
+\author{\IEEEauthorblockN{\mbox{Keisy Meily Barzola Jacobin}\,\orcidlink{0009-0001-3564-766X}}
+\IEEEauthorblockA{\textit{Estudios Generales Ciencias}\\
+\textit{Pontificia Universidad Católica del Perú}\\
+Lima, Perú\\
+a20261636@pucp.edu.pe}
+}
+
+\maketitle
+
+\begin{abstract}
+El aprendizaje autom\'atico cu\'antico enfrenta limitaciones industriales debido al ruido del hardware y al costo computacional de entrenar modelos sobre grandes vol\'umenes de datos. Este estudio eval\'ua una variante h\'ibrida inspirada en Quantum Feature Surrogates que extrae caracter\'isticas cu\'anticas para todas las instancias de cada pliegue y entrena un clasificador Ridge sobre variables cl\'asicas y cu\'anticas concatenadas, sin aproximar el mapa cu\'antico mediante un sustituto intermedio. Se comparan cuatro estrategias de muestreo, a saber, aleatorio, estratificado, representativo y activo, sobre un subconjunto de mantenimiento predictivo AI4I 2020 con 339 fallos entre 2000 registros, mediante validaci\'on cruzada estratificada de cinco pliegues repetida con diez semillas independientes. Los datos experimentales muestran que el muestreo representativo logra un puntaje F1 de 0.615 con cien muestras y supera de manera estad\'isticamente significativa al muestreo aleatorio y al estratificado en \'area bajo la curva de precisi\'on y exhaustividad en los cinco tama\~nos evaluados tras ajuste de Holm. El muestreo activo alcanza un puntaje F1 de 0.642 con quinientas muestras por un desplazamiento hacia mayor precisi\'on sin mejora en ordenaci\'on. La variante h\'ibrida y el modelo cl\'asico estratificados no presentan diferencias significativas en F1, mientras que un bosque aleatorio de referencia alcanza 0.826 sobre el pliegue completo.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Aprendizaje autom\'atico cu\'antico, Quantum Feature Surrogates, estrategias de muestreo, mantenimiento predictivo, clasificaci\'on h\'ibrida.
+\end{IEEEkeywords}
+
+\section{Introducci\'on}
+
+El r\'apido crecimiento del aprendizaje autom\'atico (\textit{Machine Learning}, ML) en entornos industriales ha impulsado modelos capaces de detectar fallos incipientes y correlaciones no lineales en datos de sensores. En este contexto, el aprendizaje autom\'atico cu\'antico (\textit{Quantum Machine Learning}, QML) proyecta datos cl\'asicos en espacios de Hilbert de alta dimensionalidad mediante circuitos parametrizados y \textit{feature maps} cu\'anticos~\cite{ref11, ref12, ref18}. No obstante, su adopci\'on industrial se encuentra restringida por las limitaciones del hardware de escala intermedia con ruido (\textit{Noisy Intermediate-Scale Quantum}, NISQ), as\'i como por el costo de evaluar circuitos de forma iterativa sobre conjuntos de datos extensos~\cite{ref19, ref20}.
+
+Los \textit{Quantum Feature Surrogates} (QFS) proponen desacoplar la extracci\'on cu\'antica de la inferencia en producci\'on~\cite{ref1}. En el marco original~\cite{ref1}, un modelo sustituto cl\'asico aprende a aproximar las caracter\'isticas cu\'anticas $\mathbf{q}(\mathbf{x})$ a partir de una submuestra reducida para disminuir el n\'umero de consultas al procesador cu\'antico. El presente trabajo eval\'ua una variante h\'ibrida simplificada inspirada en QFS: calcula las caracter\'isticas cu\'anticas para todas las instancias de cada pliegue y entrena un clasificador lineal Ridge (\texttt{RidgeClassifier}) sobre la representaci\'on concatenada $[\mathbf{x}, \mathbf{q}(\mathbf{x})]$. Por consiguiente, la selecci\'on de subconjuntos reduce el tama\~no del conjunto de entrenamiento cl\'asico, pero no el n\'umero de evaluaciones cu\'anticas en este protocolo.
+
+Aunque la literatura reciente investiga la selecci\'on de muestras informativas para mejorar la eficiencia de datos en modelos cu\'anticos~\cite{ref6, ref7, ref10}, persiste una brecha respecto a la comparaci\'on controlada y estad\'isticamente rigurosa entre estrategias aleatorias, estratificadas, representativas y activas dentro de variantes h\'ibridas tipo QFS en escenarios industriales desbalanceados.
+
+El objetivo general de este trabajo es \textit{evaluar cuantitativamente el efecto de cuatro estrategias de muestreo sobre el desempe\~no predictivo, la estabilidad estad\'istica y el costo de selecci\'on de un pipeline h\'ibrido inspirado en QFS aplicado al mantenimiento predictivo industrial}. Para lograrlo, se establecen tres objetivos espec\'ificos medibles:
+\begin{enumerate}
+    \item \textit{Implementar} un flujo reproducible de clasificaci\'on h\'ibrida cu\'antico-cl\'asica con un circuito de cinco qubits en PennyLane y un clasificador Ridge concatenado sobre el conjunto AI4I 2020~\cite{ai4i2020, github_repo}.
+    \item \textit{Comparar} cuantitativamente cuatro estrategias de muestreo (aleatorio, estratificado, representativo y activo) en cinco tama\~nos de muestra ($m \in \{50, 100, 200, 300, 500\}$) frente a referencias cl\'asicas y completas mediante validaci\'on cruzada estratificada de cinco pliegues repetida en diez semillas.
+    \item \textit{Analizar} la significancia estad\'istica de las diferencias en F1 y \'area bajo la curva de precisi\'on y exhaustividad (PR-AUC) mediante pruebas de Friedman y Wilcoxon con correcci\'on de Holm, junto con la composici\'on de fallos y el tiempo de selecci\'on.
+\end{enumerate}
+
+Las contribuciones principales son: (i) una evaluaci\'on multi-semilla ($50$ particiones semilla-pliegue) de cuatro estrategias de muestreo en mantenimiento predictivo industrial; (ii) evidencia estad\'istica exploratoria de que el muestreo representativo mejora PR-AUC frente al aleatorio y al estratificado en todos los tama\~nos, mientras que el mayor F1 del muestreo activo obedece a un cambio en el compromiso precisi\'on-exhaustividad; y (iii) un repositorio p\'ublico completamente reproducible con c\'odigo, datos y pruebas estad\'isticas~\cite{github_repo}.
+
+\section{Trabajos relacionados}
+
+Para posicionar este estudio, se sintetizan las 20 referencias del Entregable~1 en tres ejes tem\'aticos: fundamentos de mapas cu\'anticos y sustitutos cl\'asicos, selecci\'on de muestras en aprendizaje cl\'asico y cu\'antico, y aplicaciones industriales. La Table~\ref{tab:related_work} resume esta s\'intesis comparativa.
+
+\subsection{Mapas de caracter\'isticas cu\'anticas y sustitutos cl\'asicos}
+
+Schuld y Killoran~\cite{ref12} formalizaron la codificaci\'on de datos cl\'asicos como un mapeo no lineal hacia un espacio de Hilbert, mientras que Schuld~\cite{ref18} demostr\'o que los modelos cu\'anticos supervisados parametrizados operan como m\'etodos de kernel. Complementariamente, Schuld, Sweke y Meyer~\cite{ref11} probaron que la estrategia de codificaci\'on fija las frecuencias de Fourier accesibles del modelo, y Huang et al.~\cite{ref20} caracterizaron cu\'ando la geometr\'ia de los datos habilita una ventaja de aprendizaje cu\'antico. En aplicaciones pr\'acticas, trabajos recientes exploran la extracci\'on cu\'antica contradiab\'atica digitalizada mediante hamiltonianos de vidrios de esp\'in~\cite{ref2} y la clasificaci\'on h\'ibrida de im\'agenes satelitales~\cite{ref3}, aunque las revisiones de QML supervisado subrayan que las restricciones NISQ limitan el despliegue directo~\cite{ref19}.
+
+Para superar el costo de inferencia cu\'antica, los modelos sustitutos cl\'asicos (\textit{classical surrogates}) aproximan el comportamiento de circuitos cu\'anticos tras una fase de muestreo fuera de l\'inea. Jerbi, Gyurik, Marshall, Molteni y Dunjko~\cite{ref4} formalizaron los \textit{shadow models}, Schreiber, Eisert y Meyer~\cite{ref14} introdujeron los sustitutos cl\'asicos de modelos de aprendizaje cu\'antico, y Liao et al.~\cite{ref15} demostraron sustitutos predictivos eficientes para procesadores cu\'anticos a gran escala. M\'as recientemente, Hernicht, Sakhnenko, O'Meara, Cortiana y Lorenz~\cite{ref9} optimizaron la escalabilidad de sustitutos mediante reducci\'on de redundancia y muestreo de frecuencias, y Flores-Garrigos, Alvarado Barrios, Zhang, Simen y Solano~\cite{ref1} propusieron el marco QFS para producci\'on industrial con regresi\'on Ridge y submuestreo representativo.
+
+\subsection{Selecci\'on de muestras y eficiencia de datos}
+
+En el aprendizaje autom\'atico cl\'asico, la selecci\'on de subconjuntos representativos se ha abordado mediante criterios geom\'etricos como \textit{Core-Set}~\cite{ref13}, optimizaci\'on submodular~\cite{ref17} y taxonom\'ias sistem\'aticas de filtrado de instancias~\cite{ref5}. En ciencia de materiales e industria, Bi, Xu, Conrad, Wiemer e Ihlenfeldt~\cite{ref16} compararon estrategias de aprendizaje activo para regresi\'on con muestras peque\~nas, y trabajos aplicados integraron selecci\'on activa con regresi\'on cu\'antica para imanes sinterizados NdFeB~\cite{ref8}. En el \'ambito de QML, estudios recientes analizan qu\'e muestras resultan m\'as informativas al entrenar un modelo cu\'antico~\cite{ref6}, la factibilidad del aprendizaje eficiente en datos con kernels cu\'anticos~\cite{ref7} y la priorizaci\'on gradual mediante aprendizaje curricular~\cite{ref10}.
+
+\begin{table}[t]
+\caption{S\'intesis comparativa de trabajos relacionados frente a este estudio}
+\label{tab:related_work}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textit{Familia de estudios} & \textit{Mapa} & \textit{Sustituto /} & \textit{M\'ultiples} & \textit{Datos} & \textit{Pruebas} \\
+\textit{(Referencias)} & \textit{cu\'antico} & \textit{H\'ibrido} & \textit{muestreos} & \textit{industriales} & \textit{pareadas} \\
+\midrule
+Fundamentos QML~\cite{ref11, ref12, ref18, ref20} & S\'i & No & No & No & Parcial \\
+Extracci\'on aplicada~\cite{ref2, ref3, ref19} & S\'i & Parcial & No & Parcial & Parcial \\
+Sustitutos y \textit{shadows}~\cite{ref1, ref4, ref9, ref14, ref15} & S\'i & S\'i & No & Parcial & Parcial \\
+Selecci\'on cl\'asica y activa~\cite{ref5, ref8, ref13, ref16, ref17} & Parcial & No & S\'i & Parcial & S\'i \\
+Eficiencia de datos QML~\cite{ref6, ref7, ref10} & S\'i & No & Parcial & No & Parcial \\
+\textbf{Este estudio} & \textbf{S\'i} & \textbf{S\'i} & \textbf{S\'i (4)} & \textbf{S\'i} & \textbf{S\'i} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Brecha identificada}
+
+Como muestra la Table~\ref{tab:related_work}, los estudios previos sobre sustitutos cu\'anticos~\cite{ref1, ref4, ref9, ref14, ref15} no comparan sistem\'aticamente estrategias competitivas de muestreo bajo un mismo protocolo estad\'istico, mientras que los benchmarks de selecci\'on de muestras~\cite{ref5, ref13, ref16, ref17} no eval\'uan variantes h\'ibridas tipo QFS sobre mantenimiento predictivo industrial con pruebas no param\'etricas corregidas por multiplicidad.
+
+\section{Metodolog\'ia}
+
+\subsection{Enfoque metodol\'ogico}
+
+El protocolo ejecuta tres pasos estrictamente dentro de cada pliegue de validaci\'on cruzada para prevenir fuga de datos: (i) normalizaci\'on Min-Max al intervalo $[0, \pi]$ y extracci\'on de caracter\'isticas cu\'anticas para todas las instancias del pliegue; (ii) selecci\'on de subconjuntos de tama\~no $m$ sobre las variables de entrada escaladas $\mathbf{x} \in \mathbb{R}^5$; y (iii) entrenamiento de un clasificador lineal Ridge sobre la concatenaci\'on $[\mathbf{x}, \mathbf{q}(\mathbf{x})] \in \mathbb{R}^{10}$. A diferencia del sustituto de caracter\'isticas de~\cite{ref1}, Ridge predice directamente la etiqueta de fallo y no aproxima $\mathbf{q}(\mathbf{x})$.
+
+\subsection{Conjunto de datos y preprocesamiento}
+
+Se utiliz\'o el conjunto de datos sint\'etico industrial \textit{AI4I 2020 Predictive Maintenance} del repositorio UCI (licencia CC BY 4.0)~\cite{ai4i2020}, compuesto por $10\,000$ registros de sensores con cinco variables num\'ericas: temperatura del aire (K), temperatura de proceso (K), velocidad rotacional (rpm), torque (N$\cdot$m) y desgaste de herramienta (min), adem\'as de la etiqueta binaria de fallo ($339$ fallos, $3.39\%$). Para los experimentos se construy\'o un subconjunto fijo de $N = 2000$ instancias conservando los $339$ fallos y seleccionando $1661$ operaciones normales con semilla $2026$ (prevalencia enriquecida de $16.95\%$, cinco veces la original). En cada pliegue, cada variable $x_i$ se escal\'o a $[0, \pi]$ ajustando el transformador \'unicamente con los datos de entrenamiento.
+
+\subsection{Herramientas y entorno de ejecuci\'on}
+
+El flujo experimental se desarroll\'o en Python 3.11+ empleando PennyLane (simulador de vector de estados exacto \texttt{default.qubit} sin ruido de disparos), scikit-learn (\texttt{RidgeClassifier}, \texttt{RandomForestClassifier}, \texttt{KMeans} y \texttt{StratifiedKFold}), NumPy, SciPy (\texttt{friedmanchisquare} y \texttt{wilcoxon}) y pandas~\cite{github_repo}. El c\'odigo fuente, el archivo de datos y los archivos CSV con las $50$ evaluaciones semilla-pliegue se encuentran versionados en el repositorio oficial~\cite{github_repo}.
+
+\subsection{Modelo cu\'antico y m\'etricas de evaluaci\'on}
+
+Cada vector escalado $\mathbf{x} \in \mathbb{R}^5$ se codifica en un circuito parametrizado de $n = 5$ qubits con dos capas de rotaciones y entrelazamiento circular (\texttt{CNOT} en anillo), definido en~\eqref{eq:circuito}:
+\begin{equation}
+\begin{split}
+|\psi(\mathbf{x})\rangle = U_{\mathrm{ent}}\!\left(\bigotimes_{i=1}^{n} R_Y(2x_i)\right) \\
+\cdot\; U_{\mathrm{ent}}\!\left(\bigotimes_{i=1}^{n} R_Z(x_i^2) R_Y(x_i)\right) |0\rangle^{\otimes n}.
+\end{split}
+\label{eq:circuito}
+\end{equation}
+El vector de caracter\'isticas cu\'anticas $\mathbf{q}(\mathbf{x}) \in [-1, 1]^5$ se obtiene midiendo el valor esperado del observable de Pauli-$Z$ en cada qubit seg\'un~\eqref{eq:observables}:
+\begin{equation}
+q_i(\mathbf{x}) = \langle \psi(\mathbf{x}) | Z_i | \psi(\mathbf{x}) \rangle, \qquad i = 1, \dots, 5.
+\label{eq:observables}
+\end{equation}
+
+En el muestreo activo por incertidumbre, a partir de un conjunto inicial de $20$ muestras (estratificado si la muestra inicial contiene una sola clase), se a\~naden lotes de $10$ instancias seleccionando las de menor margen absoluto respecto al hiperplano $f(\mathbf{x})$ de un \texttt{RidgeClassifier} ajustado en $\mathbb{R}^5$, de acuerdo con~\eqref{eq:margen}:
+\begin{equation}
+\mathbf{x}^* = \arg\min_{\mathbf{x} \in \mathcal{U}} \left| f(\mathbf{x}) \right|.
+\label{eq:margen}
+\end{equation}
+
+El desempe\~no de clasificaci\'on se eval\'ua mediante precisi\'on ($P$), exhaustividad ($R$), puntaje F1 definido en~\eqref{eq:f1}, PR-AUC (calculada sobre \texttt{decision\_function} en Ridge y \texttt{predict\_proba} en bosque aleatorio) y \'area bajo la curva ROC (ROC-AUC):
+\begin{equation}
+\mathrm{F1} = \frac{2 \cdot P \cdot R}{P + R}.
+\label{eq:f1}
+\end{equation}
+
+\subsection{Dise\~no experimental y pruebas estad\'isticas}
+
+Se compararon cuatro estrategias de selecci\'on para $m \in \{50, 100, 200, 300, 500\}$ dentro de cada pliegue de entrenamiento ($1600$ instancias): (1) \textit{Aleatorio} (selecci\'on uniforme sin reemplazo); (2) \textit{Estratificado} (preserva $17\%$ de fallos); (3) \textit{Representativo} (\textit{K-Means} con $m$ centroides sobre $\mathbf{x}$, seleccionando el punto m\'as cercano a cada centroide); y (4) \textit{Activo} (incertidumbre por margen~\eqref{eq:margen}). Como referencias se incluyeron \textit{Classical-Raw} (Ridge estratificado sobre $\mathbf{x}$ para cada $m$), \textit{QFS-Aug completo} (Ridge sobre el pliegue completo, $m = 1600$) y un \textit{Random Forest} cl\'asico ($300$ \'arboles, \texttt{class\_weight='balanced'}) sobre el pliegue completo como referencia no lineal.
+
+La validaci\'on cruzada estratificada de cinco pliegues se repiti\'o con diez semillas ($100$--$109$). Las diferencias globales por cada $m$ se evaluaron con Friedman para F1 y PR-AUC. Las comparaciones pareadas bilaterales frente al muestreo aleatorio emplearon Wilcoxon sobre la media de los cinco pliegues de cada semilla ($n = 10$), aplicando ajuste de Holm sobre las $15$ comparaciones estrategia-por-tama\~no. Las comparaciones de representativo frente a estratificado y de QFS-Aug frente a Classical-Raw estratificado aplicaron Wilcoxon bilateral con Holm sobre los cinco tama\~nos.
+
+\section{Implementaci\'on}
+
+La Fig.~\ref{fig:arquitectura} ilustra el flujo completo implementado en \texttt{scripts/run\_qfs\_multiseed.py}~\cite{github_repo}. El clasificador lineal usa \texttt{RidgeClassifier} con regularizaci\'on $\alpha = 1.0$ y \texttt{class\_weight='balanced'} con su umbral predeterminado. En cada pliegue, la extracci\'on cu\'antica mediante~\eqref{eq:circuito} y~\eqref{eq:observables} se ejecuta sobre todas las instancias del pliegue antes de aplicar el selector de muestras; por lo tanto, el tiempo de selecci\'on $t_{\mathrm{sel}}$ reportado mide exclusivamente el algoritmo de selecci\'on y excluye la simulaci\'on cu\'antica, el ajuste y la inferencia.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.94\textwidth]{fig1_architecture.pdf}
+\caption{Arquitectura del flujo h\'ibrido inspirado en Quantum Feature Surrogates implementado en \texttt{scripts/run\_qfs\_multiseed.py}, con extracci\'on cu\'antica de cinco qubits previa al muestreo y validaci\'on cruzada de cinco pliegues repetida en diez semillas.}
+\label{fig:arquitectura}
+\end{figure*}
+
+\section{Resultados}
+
+\subsection{Desempe\~no predictivo por estrategia y tama\~no de muestra}
+
+La Fig.~\ref{fig:resultados} y la Table~\ref{tab:resultados} resumen las $50$ evaluaciones semilla-pliegue ($10$ se          millas y $5$ pliegues) para todas las estrategias y referencias.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.93\textwidth]{fig2_performance_multiseed.pdf}
+\caption{Puntaje F1 y PR-AUC (media $\pm$ 1 desviaci\'on est\'andar sobre 50 evaluaciones semilla-pliegue) por tama\~no de submuestra $m$ para las estrategias QFS-Aug frente a Classical-Raw estratificado y QFS-Aug completo.}
+\label{fig:resultados}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{Resultados por estrategia y tama\~no de muestra (media $\pm$ desviaci\'on est\'andar sobre 50 evaluaciones semilla-pliegue)}
+\label{tab:resultados}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textit{Modelo / estrategia (positivos seleccionados)} & $m$ & \textit{F1} & \textit{Precisi\'on} & \textit{Exhaustividad} & \textit{PR-AUC} & \textit{ROC-AUC} & $t_{\mathrm{sel}}$ \textit{(ms)}$^{\mathrm{a}}$ \\
+\midrule
+QFS-Aug / Aleatorio ($17.2 \pm 5.2\%$) & 50 & $0.543 \pm 0.057$ & $0.458 \pm 0.071$ & $0.684 \pm 0.093$ & $0.596 \pm 0.089$ & $0.821 \pm 0.052$ & $0.030 \pm 0.008$ \\
+QFS-Aug / Aleatorio ($16.5 \pm 3.9\%$) & 100 & $0.587 \pm 0.049$ & $0.498 \pm 0.060$ & $0.725 \pm 0.076$ & $0.658 \pm 0.065$ & $0.848 \pm 0.046$ & $0.031 \pm 0.010$ \\
+QFS-Aug / Aleatorio ($17.1 \pm 2.4\%$) & 200 & $0.599 \pm 0.034$ & $0.483 \pm 0.034$ & $\mathbf{0.789 \pm 0.054}$ & $0.684 \pm 0.049$ & $0.884 \pm 0.028$ & $0.034 \pm 0.010$ \\
+QFS-Aug / Aleatorio ($16.6 \pm 1.8\%$) & 300 & $0.614 \pm 0.030$ & $0.496 \pm 0.034$ & $\mathbf{0.808 \pm 0.047}$ & $0.706 \pm 0.046$ & $\mathbf{0.897 \pm 0.019}$ & $0.036 \pm 0.010$ \\
+QFS-Aug / Aleatorio ($16.8 \pm 1.5\%$) & 500 & $0.618 \pm 0.026$ & $0.496 \pm 0.028$ & $\mathbf{0.823 \pm 0.046}$ & $0.715 \pm 0.035$ & $0.902 \pm 0.016$ & $0.040 \pm 0.020$ \\
+QFS-Aug / Estratificado ($16.0 \pm 0.0\%$) & 50 & $0.560 \pm 0.055$ & $0.479 \pm 0.070$ & $0.688 \pm 0.078$ & $0.611 \pm 0.074$ & $0.827 \pm 0.047$ & $0.090 \pm 0.052$ \\
+QFS-Aug / Estratificado ($17.0 \pm 0.0\%$) & 100 & $0.584 \pm 0.043$ & $0.483 \pm 0.055$ & $0.747 \pm 0.060$ & $0.652 \pm 0.063$ & $0.859 \pm 0.042$ & $0.112 \pm 0.038$ \\
+QFS-Aug / Estratificado ($17.0 \pm 0.0\%$) & 200 & $0.600 \pm 0.034$ & $0.489 \pm 0.036$ & $0.784 \pm 0.064$ & $0.689 \pm 0.051$ & $0.884 \pm 0.027$ & $0.122 \pm 0.032$ \\
+QFS-Aug / Estratificado ($17.0 \pm 0.0\%$) & 300 & $0.605 \pm 0.036$ & $0.487 \pm 0.037$ & $0.803 \pm 0.055$ & $0.700 \pm 0.048$ & $0.893 \pm 0.027$ & $0.123 \pm 0.027$ \\
+QFS-Aug / Estratificado ($17.0 \pm 0.0\%$) & 500 & $0.618 \pm 0.029$ & $0.498 \pm 0.033$ & $0.820 \pm 0.052$ & $0.716 \pm 0.038$ & $\mathbf{0.902 \pm 0.018}$ & $0.149 \pm 0.067$ \\
+QFS-Aug / Representativo ($19.9 \pm 3.1\%$) & 50 & $\mathbf{0.594 \pm 0.043}$ & $0.499 \pm 0.055$ & $\mathbf{0.743 \pm 0.069}$ & $\mathbf{0.677 \pm 0.053}$ & $\mathbf{0.876 \pm 0.027}$ & $96.6 \pm 56.1$ \\
+QFS-Aug / Representativo ($19.2 \pm 2.6\%$) & 100 & $\mathbf{0.615 \pm 0.042}$ & $0.538 \pm 0.062$ & $0.729 \pm 0.068$ & $\mathbf{0.696 \pm 0.049}$ & $\mathbf{0.880 \pm 0.028}$ & $125.3 \pm 35.9$ \\
+QFS-Aug / Representativo ($21.8 \pm 1.6\%$) & 200 & $\mathbf{0.627 \pm 0.036}$ & $0.544 \pm 0.045$ & $0.745 \pm 0.058$ & $\mathbf{0.726 \pm 0.039}$ & $\mathbf{0.894 \pm 0.020}$ & $192.0 \pm 53.1$ \\
+QFS-Aug / Representativo ($22.7 \pm 1.1\%$) & 300 & $\mathbf{0.630 \pm 0.033}$ & $0.548 \pm 0.036$ & $0.743 \pm 0.051$ & $\mathbf{0.734 \pm 0.036}$ & $0.897 \pm 0.020$ & $286.2 \pm 65.5$ \\
+QFS-Aug / Representativo ($22.4 \pm 0.9\%$) & 500 & $0.627 \pm 0.030$ & $0.533 \pm 0.029$ & $0.763 \pm 0.051$ & $\mathbf{0.735 \pm 0.035}$ & $0.899 \pm 0.019$ & $448.5 \pm 183.4$ \\
+QFS-Aug / Activo ($19.2 \pm 5.3\%$) & 50 & $0.569 \pm 0.058$ & $\mathbf{0.512 \pm 0.067}$ & $0.656 \pm 0.097$ & $0.624 \pm 0.074$ & $0.812 \pm 0.040$ & $7.3 \pm 2.8$ \\
+QFS-Aug / Activo ($20.4 \pm 5.1\%$) & 100 & $0.606 \pm 0.049$ & $\mathbf{0.553 \pm 0.071}$ & $0.681 \pm 0.070$ & $0.653 \pm 0.067$ & $0.832 \pm 0.042$ & $21.8 \pm 6.5$ \\
+QFS-Aug / Activo ($20.9 \pm 5.0\%$) & 200 & $0.626 \pm 0.038$ & $\mathbf{0.552 \pm 0.054}$ & $0.730 \pm 0.059$ & $0.677 \pm 0.052$ & $0.840 \pm 0.049$ & $51.1 \pm 12.2$ \\
+QFS-Aug / Activo ($20.5 \pm 5.1\%$) & 300 & $0.624 \pm 0.036$ & $\mathbf{0.556 \pm 0.057}$ & $0.719 \pm 0.061$ & $0.677 \pm 0.048$ & $0.832 \pm 0.046$ & $80.9 \pm 28.7$ \\
+QFS-Aug / Activo ($22.0 \pm 3.0\%$) & 500 & $\mathbf{0.642 \pm 0.035}$ & $\mathbf{0.567 \pm 0.045}$ & $0.745 \pm 0.065$ & $0.709 \pm 0.043$ & $0.854 \pm 0.053$ & $122.7 \pm 31.9$ \\
+\midrule
+Classical-Raw Ridge / Estratificado ($16.0 \pm 0.0\%$) & 50 & $0.565 \pm 0.057$ & $0.474 \pm 0.078$ & $0.719 \pm 0.082$ & $0.656 \pm 0.068$ & $0.840 \pm 0.050$ & --- \\
+Classical-Raw Ridge / Estratificado ($17.0 \pm 0.0\%$) & 100 & $0.586 \pm 0.044$ & $0.478 \pm 0.049$ & $\mathbf{0.763 \pm 0.065}$ & $0.680 \pm 0.053$ & $0.867 \pm 0.044$ & --- \\
+Classical-Raw Ridge / Estratificado ($17.0 \pm 0.0\%$) & 200 & $0.597 \pm 0.035$ & $0.487 \pm 0.039$ & $0.778 \pm 0.065$ & $0.705 \pm 0.045$ & $0.887 \pm 0.027$ & --- \\
+Classical-Raw Ridge / Estratificado ($17.0 \pm 0.0\%$) & 300 & $0.604 \pm 0.036$ & $0.487 \pm 0.038$ & $0.797 \pm 0.050$ & $0.714 \pm 0.040$ & $0.896 \pm 0.022$ & --- \\
+Classical-Raw Ridge / Estratificado ($17.0 \pm 0.0\%$) & 500 & $0.612 \pm 0.030$ & $0.495 \pm 0.032$ & $0.806 \pm 0.050$ & $0.721 \pm 0.039$ & $0.901 \pm 0.019$ & --- \\
+\midrule
+QFS-Aug completo Ridge ($17.0 \pm 0.0\%$)\textsuperscript{b} & 1600 & $0.617 \pm 0.029$ & $0.492 \pm 0.027$ & $0.828 \pm 0.045$ & $0.729 \pm 0.032$ & $0.907 \pm 0.016$ & --- \\
+Classical-Raw Random Forest ($17.0 \pm 0.0\%$)\textsuperscript{c} & 1600 & $0.826 \pm 0.028$ & $0.772 \pm 0.038$ & $0.890 \pm 0.036$ & $0.895 \pm 0.028$ & $0.971 \pm 0.010$ & --- \\
+\bottomrule
+\multicolumn{8}{l}{$^{\mathrm{a}}$$t_{\mathrm{sel}}$ mide solo la selecci\'on de muestras; excluye extracci\'on cu\'antica, ajuste e inferencia. $^{\mathrm{b}}$Pliegue de entrenamiento completo ($m = 1600$).}\\
+\multicolumn{8}{l}{$^{\mathrm{c}}$Referencia no lineal entrenada con el pliegue completo; no constituye una comparaci\'on isomuestra.}
+\end{tabular}%
+}
+\end{table*}
+
+Con el muestreo representativo, el F1 alcanza $0.615 \pm 0.042$ en $m = 100$, cercano al QFS-Aug completo ($0.617 \pm 0.029$; $m = 1600$). En $m = 200$, representativo y activo obtienen $0.627 \pm 0.036$ y $0.626 \pm 0.038$. El mayor F1 medio se alcanza con el muestreo activo en $m = 500$ ($0.642 \pm 0.035$), pero derivado de mayor precisi\'on ($0.567$ frente a $0.496$ del aleatorio) y menor exhaustividad ($0.745$ frente a $0.823$), sin superar al aleatorio en PR-AUC ($0.709$ frente a $0.715$) ni en ROC-AUC ($0.854$ frente a $0.902$). En contraste, el representativo supera en PR-AUC medio al aleatorio y al estratificado en los cinco tama\~nos ($0.677$ a $0.735$), y tambi\'en supera al estratificado en F1 medio en los cinco tama\~nos.
+
+\subsection{Comparaciones pareadas y referencia no lineal}
+
+La prueba de Friedman detecta diferencias globales entre las cuatro estrategias para cada $m$: el valor $p$ ajustado por Holm se sit\'ua entre $0.0023$ y $0.0177$ para F1, y entre $0.00024$ y $0.00089$ para PR-AUC. La Table~\ref{tab:paired} resume los contrastes pareados de Wilcoxon con correcci\'on de Holm ($n = 10$ medias por semilla).
+
+\begin{table}[!htbp]
+\caption{Resumen de pruebas pareadas bilaterales de Wilcoxon con ajuste de Holm ($n = 10$ medias por semilla)}
+\label{tab:paired}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textit{Contraste pareado} & \textit{M\'etrica} & \textit{Tama\~nos signif.} & \textit{Rango $p_{\mathrm{aj}}$} & \textit{Familia Holm} \\
+\midrule
+Representativo vs.\ Aleatorio & PR-AUC & $50$--$500$ ($5/5$) & $0.029$--$0.043$ & $15$ pruebas \\
+Representativo vs.\ Aleatorio & F1 & $200$ ($1/5$) & $0.029$ ($m=200$) & $15$ pruebas \\
+Activo vs.\ Aleatorio & F1 & $500$ ($1/5$) & $0.029$ ($m=500$) & $15$ pruebas \\
+Activo vs.\ Aleatorio & PR-AUC & Ninguno ($0/5$) & $>0.05$ & $15$ pruebas \\
+Representativo vs.\ Estratificado & PR-AUC & $50$--$500$ ($5/5$) & $0.0098$ & $5$ pruebas \\
+Representativo vs.\ Estratificado & F1 & $50$--$300$ ($4/5$) & $0.0098$--$0.0195$ & $5$ pruebas \\
+QFS-Aug vs.\ Classical-Raw$^{\mathrm{a}}$ & F1 & Ninguno ($0/5$) & $\ge 0.322$ & $5$ pruebas \\
+\bottomrule
+\multicolumn{5}{l}{$^{\mathrm{a}}$Ambos bajo muestreo estratificado en cada $m$.}
+\end{tabular}%
+}
+\end{table}
+
+Frente al muestreo aleatorio, el representativo mejora significativamente PR-AUC en los cinco tama\~nos ($p_{\mathrm{aj}} = 0.029$--$0.043$), mientras que en F1 solo resultan significativos representativo en $m = 200$ y activo en $m = 500$ ($p_{\mathrm{aj}} = 0.029$). Frente al estratificado, el representativo es significativamente superior en PR-AUC en los cinco tama\~nos ($p_{\mathrm{aj}} = 0.0098$) y en F1 para $m = 50$--$300$ ($p_{\mathrm{aj}} = 0.0098$--$0.0195$). Entre QFS-Aug y Classical-Raw estratificados no se detectan diferencias significativas en F1 ($p_{\mathrm{aj}} \ge 0.322$). Como referencia no lineal, Random Forest sobre el pliegue completo alcanza F1 $= 0.826 \pm 0.028$ y PR-AUC $= 0.895 \pm 0.028$, una brecha de $0.209$ en F1 sobre QFS-Aug completo ($0.617 \pm 0.029$).
+
+\subsection{Composici\'on de subconjuntos y costo de selecci\'on}
+
+La Fig.~\ref{fig:costo} muestra el tiempo de selecci\'on $t_{\mathrm{sel}}$ y la proporci\'on de fallos seleccionados por cada estrategia. El muestreo estratificado fija $16.0$--$17.0\%$ de fallos y el aleatorio oscila entre $16.5\%$ y $17.2\%$; en cambio, representativo y activo sobremuestrean fallos ($19.2\%$ a $22.7\%$). En costo de selecci\'on, aleatorio ($0.030$--$0.040\text{ ms}$) y estratificado ($0.090$--$0.149\text{ ms}$) son pr\'acticamente instant\'aneos, mientras que activo requiere $7.3$--$122.7\text{ ms}$ y representativo alcanza $96.6$--$448.5\text{ ms}$ por el agrupamiento \textit{K-Means}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\columnwidth]{fig3_selection_cost_and_positives.pdf}
+\caption{Costo computacional y composici\'on de submuestras por estrategia: (arriba) tiempo de selecci\'on $t_{\mathrm{sel}}$ en milisegundos en escala logar\'itmica; (abajo) porcentaje de fallos seleccionados respecto a la prevalencia base ($16.95\%$).}
+\label{fig:costo}
+\end{figure}
+
+\section{Discusi\'on}
+
+\subsection{Interpretaci\'on de hallazgos y contraste con el estado del arte}
+
+Los resultados de la Fig.~\ref{fig:resultados}, la Table~\ref{tab:resultados} y la Table~\ref{tab:paired} muestran que el mayor F1 del muestreo activo en $m = 500$ ($0.642$) se acompa\~na de menor exhaustividad y sin mejora de PR-AUC ni ROC-AUC, lo que sugiere un desplazamiento del punto de operaci\'on del umbral predeterminado antes que una mejor capacidad de ordenaci\'on. Por el contrario, el muestreo representativo mejora consistentemente PR-AUC frente al aleatorio y al estratificado en todos los tama\~nos, hallazgo parcialmente alineado con estudios de selecci\'on de muestras informativas en QML~\cite{ref6, ref10} y criterios geom\'etricos de representatividad~\cite{ref5, ref13}. El sobremuestreo de fallos observado en la Fig.~\ref{fig:costo} ($19$--$23\%$) es descriptivo y no prueba causalidad, especialmente dado el uso de \texttt{class\_weight='balanced'}.
+
+La ausencia de diferencia significativa en F1 entre QFS-Aug y Classical-Raw estratificados ($p_{\mathrm{aj}} \ge 0.322$, Table~\ref{tab:paired}) indica que el circuito de cinco qubits probado en~\eqref{eq:circuito} no aport\'o una ganancia medible sobre las variables cl\'asicas en este r\'egimen lineal, en l\'inea con los an\'alisis te\'oricos sobre el papel determinante de la estructura de los datos~\cite{ref7, ref20}. Adem\'as, la brecha de $0.209$ en F1 a favor de Random Forest ($0.826$ frente a $0.617$, Table~\ref{tab:resultados}) supera en m\'as de cuatro veces la mayor diferencia entre estrategias de muestreo ($\approx 0.05$), evidenciando que la capacidad no lineal del clasificador domina el desempe\~no global.
+
+\subsection{Limitaciones y amenazas a la validez}
+
+Este estudio presenta cinco limitaciones principales. Primero, las diez semillas son particiones repetidas del mismo subconjunto fijo ($N = 2000$), por lo que las pruebas pareadas son exploratorias. Segundo, conservar los $339$ fallos eleva la prevalencia a $16.95\%$ (cinco veces el $3.39\%$ original de AI4I 2020~\cite{ai4i2020}), de modo que las m\'etricas absolutas no estiman directamente el desempe\~no a la prevalencia industrial original. Tercero, se evalu\'o un \'unico conjunto sint\'etico, un clasificador lineal con hiperpar\'ametros fijos y un simulador ideal sin ruido de disparos. Cuarto, la extracci\'on cu\'antica se ejecuta antes del muestreo, por lo que reducir $m$ no reduce las evaluaciones cu\'anticas en este protocolo. Quinto, no se ejecut\'o Random Forest con los mismos subconjuntos $m$ ni una ablaci\'on que retire $R_Z(x_i^2)$ en~\eqref{eq:circuito}.
+
+\FloatBarrier
+\section{Conclusiones y trabajo futuro}
+
+En respuesta al objetivo general, este estudio sugiere que la estrategia de selecci\'on de muestras afecta de manera medible el desempe\~no predictivo y la estabilidad de un flujo h\'ibrido inspirado en Quantum Feature Surrogates en mantenimiento predictivo industrial, aunque con una magnitud menor que la elecci\'on de un modelo cl\'asico no lineal. Sobre un subconjunto enriquecido de AI4I 2020 evaluado en cincuenta particiones semilla-pliegue, la cobertura geom\'etrica del muestreo representativo ofreci\'o el balance m\'as consistente en calidad de ordenaci\'on frente al muestreo aleatorio y estratificado.
+
+Respecto al primer objetivo espec\'ifico, se implement\'o y public\'o un flujo completamente reproducible en Python con un circuito parametrizado de cinco qubits y un clasificador lineal Ridge concatenado, con preprocesamiento aislado por pliegue para evitar fuga de datos. No obstante, bajo la variante simplificada evaluada, la concatenaci\'on de caracter\'isticas cu\'anticas no produjo una diferencia estad\'isticamente significativa en F1 frente al modelo cl\'asico estratificado equivalente.
+
+En relaci\'on con el segundo objetivo espec\'ifico, la comparaci\'on sistem\'atica entre cinco tama\~nos de muestra evidenci\'o que el muestreo representativo alcanza un puntaje F1 de $0.615 \pm 0.042$ con apenas cien instancias (cercano al $0.617 \pm 0.029$ del pliegue completo) y lidera PR-AUC en todos los tama\~nos ($0.677$ a $0.735$). El muestreo activo alcanz\'o el mayor F1 medio ($0.642 \pm 0.035$ en $m = 500$) pero a costa de menor exhaustividad y sin superar al muestreo aleatorio en PR-AUC ni en ROC-AUC, mientras que Random Forest sobre el pliegue completo estableci\'o una referencia no lineal sustancialmente superior ($0.826 \pm 0.028$).
+
+Respecto al tercer objetivo espec\'ifico, las pruebas de Friedman y Wilcoxon con correcci\'on de Holm confirmaron diferencias significativas de PR-AUC a favor del muestreo representativo en los cinco tama\~nos frente al aleatorio ($p_{\mathrm{aj}} = 0.029$--$0.043$) y al estratificado ($p_{\mathrm{aj}} = 0.0098$), as\'i como en F1 frente al estratificado para $m = 50$--$300$. Asimismo, se cuantific\'o el compromiso computacional: mientras aleatorio y estratificado requieren menos de $0.15\text{ ms}$, activo demanda hasta $122.7\text{ ms}$ y representativo hasta $448.5\text{ ms}$, sobremuestreando ambos la clase minoritaria de fallos ($19\%$--$23\%$).
+
+Como trabajo futuro concreto se propone: (1) incorporar un modelo sustituto cl\'asico que aproxime directamente las expectativas cu\'anticas a partir de la submuestra $m$ para reducir de forma efectiva las evaluaciones cu\'anticas; (2) extender la evaluaci\'on a conjuntos industriales reales adicionales y a la prevalencia original de $3.39\%$ sin enriquecimiento; (3) evaluar clasificadores no lineales bajo los mismos subconjuntos $m$ en comparaci\'on isomuestra; y (4) realizar estudios de ablaci\'on del circuito cu\'antico bajo ruido de disparos realista y medir por separado los costos de extracci\'on cu\'antica, entrenamiento e inferencia.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
