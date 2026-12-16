@@ -20,6 +20,8 @@
 
 \renewcommand{\abstractname}{Resumen}
 \renewcommand{\IEEEkeywordsname}{Palabras clave}
+\renewcommand{\tablename}{TABLA}
+\renewcommand{\refname}{Referencias}
 
 \begin{document}
 
@@ -154,7 +156,7 @@ La Fig.~\ref{fig:arquitectura} ilustra el flujo completo implementado en \texttt
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.94\textwidth]{fig1_architecture.pdf}
+\includegraphics[width=0.94\textwidth]{fig1_architecture.png}
 \caption{Arquitectura del flujo h\'ibrido inspirado en Quantum Feature Surrogates implementado en \texttt{scripts/run\_qfs\_multiseed.py}, con extracci\'on cu\'antica de cinco qubits previa al muestreo y validaci\'on cruzada de cinco pliegues repetida en diez semillas.}
 \label{fig:arquitectura}
 \end{figure*}
@@ -257,7 +259,7 @@ La Fig.~\ref{fig:costo} muestra el tiempo de selecci\'on $t_{\mathrm{sel}}$ y la
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.96\columnwidth]{fig3_selection_cost_and_positives.pdf}
+\includegraphics[width=0.96\columnwidth]{fig3_selection_cost_and_positives.png}
 \caption{Costo computacional y composici\'on de submuestras por estrategia: (arriba) tiempo de selecci\'on $t_{\mathrm{sel}}$ en milisegundos en escala logar\'itmica; (abajo) porcentaje de fallos seleccionados respecto a la prevalencia base ($16.95\%$).}
 \label{fig:costo}
 \end{figure}
